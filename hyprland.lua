@@ -77,23 +77,34 @@ hl.config({
 })
 
 -- ----------------------------------------------------------------------------
--- 2B. macOS ANIMATIONS (SMOOTH WORKSPACE SWITCH & APP LAUNCH/QUIT)
+-- 2B. macOS ANIMATIONS: SMOOTH WORKSPACE SWITCH & SNAPPY FAST POP APP OPEN
 -- ----------------------------------------------------------------------------
-hl.curve("macOpen",   { type = "spring", mass = 1, stiffness = 110, dampening = 16 })
-hl.curve("macBounce", { type = "spring", mass = 1, stiffness = 80,  dampening = 10 })
-hl.curve("macSmooth", { type = "bezier", points = { {0.25, 0.1}, {0.25, 1.0} } })
+hl.config({
+    animations = {
+        enabled = true,
+    },
+})
 
-hl.animation({ leaf = "windows",          enabled = true, speed = 8, spring = "macOpen",   style = "popin 90%" })
-hl.animation({ leaf = "windowsIn",        enabled = true, speed = 8, spring = "macOpen",   style = "popin 90%" })
-hl.animation({ leaf = "windowsOut",       enabled = true, speed = 7, spring = "macBounce", style = "popin 90%" })
-hl.animation({ leaf = "windowsMove",      enabled = true, speed = 5, bezier = "macSmooth", style = "slide" })
-hl.animation({ leaf = "workspaces",       enabled = true, speed = 6, bezier = "macSmooth", style = "slidefade 20%" })
-hl.animation({ leaf = "workspacesIn",     enabled = true, speed = 6, bezier = "macSmooth", style = "slidefade 20%" })
-hl.animation({ leaf = "workspacesOut",    enabled = true, speed = 6, bezier = "macSmooth", style = "slidefade 20%" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 6, bezier = "macSmooth", style = "slidefade 20%" })
-hl.animation({ leaf = "fadeIn",           enabled = true, speed = 8, bezier = "default" })
-hl.animation({ leaf = "fadeOut",          enabled = true, speed = 8, bezier = "default" })
-hl.animation({ leaf = "fade",             enabled = true, speed = 8, bezier = "default" })
+-- Curves: macOS smooth bezier for workspace slide, punchy bezier for fast popin
+hl.curve("macSmooth", { type = "bezier", points = { {0.25, 0.1}, {0.25, 1.0} } })
+hl.curve("fastPop",   { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.05} } })
+
+-- App Opening / Closing: Snappy top-down popup motion
+hl.animation({ leaf = "windows",          enabled = true, speed = 3.8, bezier = "fastPop",   style = "slidevert" })
+hl.animation({ leaf = "windowsIn",        enabled = true, speed = 3.8, bezier = "fastPop",   style = "slidevert" })
+hl.animation({ leaf = "windowsOut",       enabled = true, speed = 2.8, bezier = "fastPop",   style = "slidevert" })
+hl.animation({ leaf = "windowsMove",      enabled = true, speed = 3.5, bezier = "macSmooth", style = "slide" })
+
+-- Workspace / Active Window Switching (Three-finger glide: fast, buttery smooth)
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 3.5, bezier = "macSmooth", style = "slidefade 20%" })
+hl.animation({ leaf = "workspacesIn",     enabled = true, speed = 3.5, bezier = "macSmooth", style = "slidefade 20%" })
+hl.animation({ leaf = "workspacesOut",    enabled = true, speed = 3.5, bezier = "macSmooth", style = "slidefade 20%" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.5, bezier = "macSmooth", style = "slidefade 20%" })
+
+-- Fade transitions
+hl.animation({ leaf = "fadeIn",           enabled = true, speed = 3.5, bezier = "fastPop" })
+hl.animation({ leaf = "fadeOut",          enabled = true, speed = 2.5, bezier = "fastPop" })
+hl.animation({ leaf = "fade",             enabled = true, speed = 3.5, bezier = "fastPop" })
 
 -- ----------------------------------------------------------------------------
 -- 3. MACBOOK TRACKPAD (bcm5974) CALIBRATION & ANTI-TAB-DRAG FIX
@@ -102,6 +113,14 @@ hl.animation({ leaf = "fade",             enabled = true, speed = 8, bezier = "d
 -- new windows. Uses adaptive acceleration (0.2 sensitivity) for smooth cursor
 -- control instead of HyDE's flat profile.
 hl.config({
+    gestures = {
+        workspace_swipe_distance             = 250,
+        workspace_swipe_cancel_ratio         = 0.2,
+        workspace_swipe_min_speed_to_force   = 15,
+        workspace_swipe_direction_lock       = true,
+        workspace_swipe_direction_lock_threshold = 10,
+        workspace_swipe_create_new           = true,
+    },
     input = {
         kb_layout       = "us",
         follow_mouse    = 1,
@@ -255,3 +274,4 @@ hl.bind(MOD .. " + L", hl.dsp.exec_cmd("hyde-shell lock-session"), {
 hl.bind(MOD .. " + SHIFT + U", hl.dsp.exec_cmd("hyde-shell hyprlock --select"), {
     description = "[Theming and Wallpaper] select Hyprlock layout",
 })
+
