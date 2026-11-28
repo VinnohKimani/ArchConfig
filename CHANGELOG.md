@@ -257,3 +257,36 @@
 - **Resolution**:
   - Replaced the 2-second blocking sleep in `safe-suspend.sh` (and `~/.local/bin/safe-suspend.sh`) with an instant non-blocking read and fast 100ms retry loop.
   - Eliminates the sleep/wake freeze race condition entirely, executing suspend in <40ms and preventing false notifications on wakeup.
+
+## Phase 25: Browser Acceleration, Video Decoding & Screen Sharing (PipeWire Portals)
+- **Problem**:
+  - Brave lacked Wayland and GPU hardware video decoding flags, causing YouTube and video playback to decode in software on the dual-core Broadwell i5 CPU, causing stutter, frame drops, and severe tab latency.
+  - Screen sharing on Google Meet either crashed or failed to present windows due to missing PipeWire capturer flags and unconfigured desktop portals.
+- **Resolution**:
+  - Created `~/.config/brave-flags.conf` and committed `brave-flags.conf` with native Wayland Ozone, `VaapiVideoDecodeLinuxGL`, `WebRTCPipeWireCapturer`, `CanvasOopRasterization`, and 4-thread rendering (`--num-raster-threads=4`).
+  - Created `~/.config/xdg-desktop-portal/portals.conf` directing `ScreenCast` and `Screenshot` requests specifically to `hyprland` and file dialogs to `gtk`.
+  - Created `optimize-hardware-video.sh` to lock `LIBVA_DRIVER_NAME=i965` in `/etc/environment` for the Broadwell Iris 6100 iGPU.
+
+## Phase 26: FaceTime HD Camera Driver Installation Automation
+- **Problem**:
+  - Google Meet reported "Camera not found". MacBook Pro 2015 uses a proprietary Broadcom PCIe webcam (`02:00.0 BCM1570`) which requires external DKMS modules and Apple calibration firmware.
+- **Resolution**:
+  - Created `install-camera.sh` to automatically install `linux-headers`, `dkms`, `facetimehd-firmware`, `facetimehd-data`, and `facetimehd-dkms-git` (via chaotic-aur/AUR), add the user to `video` group, and load the module immediately.
+
+## Phase 27: Hyprland Vertical App Popup & 3-Finger Glide Gesture Animations
+- **Problem**:
+  - User requested top-down popup window animations on app launches, and fast, buttery-smooth active window/workspace switching using three-finger trackpad swipes.
+- **Resolution**:
+  - Updated `hyprland.lua`:
+    - Window launches (`windows`, `windowsIn`, `windowsOut`): Configured `style = "slidevert"` with punchy bezier `fastPop` (`speed = 3.8`), delivering a clean, instant top-down popup motion.
+    - Workspace switching (`workspaces`, `workspacesIn`, `workspacesOut`): Configured `speed = 3.5` with `macSmooth` bezier (`slidefade 20%`).
+    - Added trackpad gesture tuning (`workspace_swipe_distance = 250`, `workspace_swipe_cancel_ratio = 0.2`, `workspace_swipe_min_speed_to_force = 15`, `workspace_swipe_direction_lock = true`) for immediate, fluid 3-finger horizontal swiping.
+
+## Phase 28: Batman Neon rEFInd Theme & Apple Firmware Boot Cleanup
+- **Problem**:
+  - Boot screen displayed clutter, old Kali stubs, unbootable grey screen entries, and unclickable shutdown/reboot buttons.
+  - MacBook hardware picker showed 4 disk icons instead of booting directly to rEFInd.
+- **Resolution**:
+  - Created `refind-theme-batman/` based on `rEFInd-BatmanNeon` with Retina 2560x1600 wallpaper, high-resolution Neon Arch Linux logo, and matching custom Neon macOS Apple logo.
+  - Configured `theme.conf` with `hideui singleuser,hints,arrows,label,badges,tools` to remove unclickable power buttons and drive badges.
+  - Created `install-batman-and-fix-boot.sh` which purges macOS `._*` resource fork ghost files, blacklists unused EFI stubs (`EFI/BOOT`, `EFI/kali`, `EFI/tools`, `EFI/OC`, `grub`), and pins rEFInd (`Boot0080`) as default in NVRAM via `efibootmgr`.

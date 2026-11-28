@@ -177,6 +177,30 @@ Arch-Configs/
 
 ---
 
+### 14. Hardware Video Acceleration & WebRTC Screen Sharing
+- **Problem:** Chromium/Brave defaulted to software CPU decoding for high-resolution video streams on the Intel Iris GT3 GPU, causing CPU stalls and hiccups. Screen sharing on Google Meet either failed or crashed due to missing PipeWire capturer flags and unconfigured desktop portals.
+- **Resolution:**
+  1. Configured [brave-flags.conf](brave-flags.conf) with native Wayland Ozone, `VaapiVideoDecodeLinuxGL`, `WebRTCPipeWireCapturer`, `CanvasOopRasterization`, and 4 rasterizer threads.
+  2. Created [optimize-hardware-video.sh](optimize-hardware-video.sh) to lock `LIBVA_DRIVER_NAME=i965` in `/etc/environment` for the Broadwell Iris 6100 iGPU.
+  3. Configured `~/.config/xdg-desktop-portal/portals.conf` to direct ScreenCast to `hyprland` and file pickers to `gtk`.
+
+### 15. MacBook FaceTime HD Camera Driver Automation
+- **Problem:** Broadcom PCIe webcam (`02:00.0 BCM1570`) was invisible in video conferencing applications due to missing proprietary firmware and out-of-tree kernel modules.
+- **Resolution:**
+  - Authored [install-camera.sh](install-camera.sh) to install `linux-headers`, `dkms`, and the `facetimehd` stack from AUR/chaotic-aur, add user to `video` group, and autoload `/etc/modules-load.d/facetimehd.conf`.
+
+### 16. Vertical App Popup Motion & 3-Finger Gesture Gliding
+- **Problem:** Window launches lacked punch and trackpad 3-finger workspace switching suffered from dead-zone travel friction.
+- **Resolution:**
+  - Updated [hyprland.lua](hyprland.lua) with `slidevert` window animations driven by an accelerated `fastPop` bezier (`speed = 3.8`), delivering a clean top-down popup launch.
+  - Tuned trackpad gesture parameters (`workspace_swipe_distance = 250`, `workspace_swipe_cancel_ratio = 0.2`, `workspace_swipe_min_speed_to_force = 15`) and increased workspace glide speed to `3.5` with the `macSmooth` cubic bezier.
+
+### 17. Custom Batman Neon rEFInd Theme & Apple Firmware Boot Cleanup
+- **Problem:** MacBook hardware boot picker displayed 4 disks (including unbootable grey stubs) on every power-up, and rEFInd displayed unclickable power buttons and duplicate entries caused by macOS `._*` resource fork files.
+- **Resolution:**
+  1. Packaged [refind-theme-batman/](refind-theme-batman/) with 2560x1600 Retina Batman silhouette wallpaper, glowing Neon Arch Linux logo, and custom matching Neon macOS Apple logo.
+  2. Authored [install-batman-and-fix-boot.sh](install-batman-and-fix-boot.sh) which deletes `._*` ghost files from `/boot`, filters unused EFI directories (`EFI/BOOT`, `EFI/kali`, `EFI/tools`, `EFI/OC`, `grub`), removes unclickable buttons, and pins rEFInd (`Boot0080`) as default in NVRAM.
+
 ##  In-Depth Documentation Index
 
 For complete step-by-step guides, configs, and architectural explanations:
