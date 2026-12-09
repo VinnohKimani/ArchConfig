@@ -18,7 +18,7 @@ A complete, production-grade configuration suite, hardware workarounds, and stab
 | **Battery** | Internal Li-Poly (Degraded capacity) | UPower / ACPI | Calibrated monitor (20% low warning, 10% 1-min suspend timer) |
 | **Compositor**| Hyprland 0.57.2 (Wayland) | HyDE Lua framework | Native Lua API (`hyprland.lua`), macOS animations, Dunst, Waybar |
 | **Audio Subsystem**| Cirrus Logic CS4208 Dual Array | PipeWire / HDA Intel | Internal woofers active (`Pin 0x13`), 9-stage DSP anti-clipping filter |
-| **Memory / Swap**| 8GB DDR3L + Tiered Swap | zram-generator / fstab | 7.7GB ZRAM (`zstd`, prio 100) + 8GB SSD swapfile (prio 10) + `swappiness=180` |
+| **Memory / Swap**| 8GB DDR3L + Tiered Swap | zram-generator / fstab | 3.85GB ZRAM (`lz4`, prio 100) + 8GB SSD swapfile (prio 10) + `swappiness=80` |
 
 ---
 
@@ -28,7 +28,7 @@ A complete, production-grade configuration suite, hardware workarounds, and stab
 Arch-Configs/
 ├── README.md                  # Master repository documentation (this file)
 ├── SYSTEM_CONFIGS.md          # Comprehensive architectural reference & setup guide
-├── CHANGELOG.md               # Chronological log of system changes & modifications (Phases 1-30)
+├── CHANGELOG.md               # Chronological log of system changes & modifications (Phases 1-31)
 ├── config.jsonc               # Waybar / HyDE system status configuration
 ├── macos.jsonc                # macOS-inspired styling configuration for Waybar
 ├── user-style.css             # Custom desktop & panel CSS overrides
@@ -36,9 +36,11 @@ Arch-Configs/
 ├── hyprland.lua               # Hyprland 0.57+ (HyDE Lua) user overrides, keybindings, monitor & touchpad config
 ├── display-switch.sh          # Quick projector/display mode switcher (Super + P: Mirror, Extend, Single)
 ├── hypridle.conf              # Screen dim, lock screen, DPMS, and safe-suspend listeners
-├── zram-generator.conf        # Tier-1 ZRAM swap config (zstd, 100% ram, priority 100)
-├── 99-vm.conf                 # Kernel VM & 8GB RAM aggressive ZRAM sysctl tuning
-├── apply-aggressive-zram.sh   # Installer for aggressive ZSTD ZRAM & swappiness=180 tuning
+├── zram-generator.conf        # Tier-1 ZRAM swap config (lz4, min(ram/2, 4096), priority 100)
+├── 99-vm.conf                 # Kernel VM & 8GB RAM balanced lz4 ZRAM sysctl tuning
+├── mbpfan.conf                # MacBook Pro 2015 SMC thermal fan curve (1300-6200 RPM, max at 84°C)
+├── apply-performance-fixes.sh # One-command installer for lz4 ZRAM, VM sysctl & mbpfan
+├── apply-aggressive-zram.sh   # Legacy installer for aggressive ZSTD ZRAM tuning
 ├── 99-macbook-pro-2015-dsp.conf # Native PipeWire 9-stage anti-clipping EQ & speaker DSP for CS4208
 ├── cs4208-mbp121.fw           # HDA firmware patch enabling CS4208 Bass Woofers (Pin 0x13 / DAC 0x04)
 ├── alsa-macbook.conf          # snd_hda_intel modprobe config loading cs4208-mbp121.fw
@@ -210,9 +212,14 @@ Arch-Configs/
 - **Synced OSD Progress Bar & Number:** Added `flock` serialization, clean integer rounding (`printf "%.0f"` for `wpctl`), and post-change actual delta computation across [volumecontrol.sh](volumecontrol.sh), [brightnesscontrol.sh](brightnesscontrol.sh), and [kbd_brightnesscontrol.sh](kbd_brightnesscontrol.sh) so rapid/held key repeats no longer cause out-of-order Dunst progress bars or mismatched numbers.
 - **Screen Sleep (DPMS) Fix:** Migrated [hypridle.conf](hypridle.conf) from broken legacy `hyprctl dispatch dpms off/on` syntax to Hyprland 0.57+ Lua dispatcher syntax (`hyprctl dispatch 'hl.dsp.dpms({action = "off"})'` / `"on"`) and added `after_sleep_cmd` so the display properly turns off after 300s of idle and wakes cleanly.
 
+### 20. Anti-Throttle Performance Suite (Modern Brave VA-API, Fast `lz4` ZRAM & `mbpfan`)
+- **Modern Chromium VA-API Flags ([brave-flags.conf](brave-flags.conf)):** Replaced deprecated `VaapiVideoDecoder` / `UseChromeOSDirectVideoDecoder` flags with `AcceleratedVideoDecodeLinuxGL`, `AcceleratedVideoDecodeLinuxZeroCopyGL`, `AcceleratedVideoEncoder`, and `VaapiIgnoreDriverChecks`, and tuned `--num-raster-threads=2` for the dual-core Broadwell i5-5257U.
+- **Low-CPU `lz4` ZRAM ([zram-generator.conf](zram-generator.conf), [99-vm.conf](99-vm.conf)):** Reverted from CPU-heavy `zstd` + `swappiness=180` to fast `lz4` (`min(ram / 2, 4096)`) with `vm.swappiness = 80` and `vm.watermark_scale_factor = 20` to prevent compression stalls during video playback and calls.
+- **Thermal Fan Control ([mbpfan.conf](mbpfan.conf), [apply-performance-fixes.sh](apply-performance-fixes.sh)):** Added MacBookPro12,1 fan curve (`1300–6200 RPM`, full speed by `84°C`) via `mbpfan-git` to stop the CPU from hitting 92°C+ at half fan speed.
+
 ##  In-Depth Documentation Index
 
 For complete step-by-step guides, configs, and architectural explanations:
 * **[SYSTEM_CONFIGS.md](SYSTEM_CONFIGS.md)** — Exhaustive system guide covering package lists, battery fixes, sleep safety, terminal fonts, power button protections, display scaling, screenshot persistence, and storage maintenance.
-* **[CHANGELOG.md](CHANGELOG.md)** — Detailed history of system modifications (Phases 1 through 30).
+* **[CHANGELOG.md](CHANGELOG.md)** — Detailed history of system modifications (Phases 1 through 31).
 * **[eduroam-jkuat/README.md](eduroam-jkuat/README.md)** — Step-by-step enterprise Wi-Fi installation, certificate validation, and diagnostic tool documentation.

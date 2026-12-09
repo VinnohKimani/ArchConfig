@@ -313,3 +313,14 @@
 - **Screen Sleep / DPMS Fix (`hypridle.conf`)**:
   - Diagnosed `hyprctl dispatch dpms off` failing on Hyprland 0.57+ with a Lua syntax error (`')' expected near 'off'`), which prevented both display sleep and keyboard backlight shutoff.
   - Updated `hypridle.conf` (and `~/.config/hypr/hypridle.conf`) to use `hyprctl dispatch 'hl.dsp.dpms({action = "off"})'` and `hyprctl dispatch 'hl.dsp.dpms({action = "on"})'`, added `after_sleep_cmd`, specified `--device='intel_backlight'` in the dim listener, and restarted `hyde-Hyprland-idle.service`.
+
+## Phase 31: Anti-Throttle Performance Suite (Modern Brave VA-API, Fast `lz4` ZRAM & `mbpfan`)
+- **Diagnosis**:
+  - Live PSI telemetry showed `0.00%` memory pressure (`2.8 GiB` free, `0 B` swap used) alongside `46.17%` CPU starvation (`avg10`) and **92°C CPU package temperature** with the MacBook fan stuck at `3365 RPM` (half of its `6199 RPM` max) because `mbpfan` was not installed.
+- **Modern Brave VA-API Flags (`brave-flags.conf` & `~/.config/brave-flags.conf`)**:
+  - Replaced deprecated `VaapiVideoDecoder` and `--disable-features=UseChromeOSDirectVideoDecoder` with `AcceleratedVideoDecodeLinuxGL`, `AcceleratedVideoDecodeLinuxZeroCopyGL`, `AcceleratedVideoEncoder`, and `VaapiIgnoreDriverChecks`.
+  - Tuned `--num-raster-threads=2` to match the 2 physical cores of the Broadwell i5-5257U.
+- **Low-CPU `lz4` ZRAM & Balanced VM Tuning (`zram-generator.conf`, `99-vm.conf`)**:
+  - Reverted ZRAM from `zstd` (`100% ram`) to `lz4` (`min(ram / 2, 4096)`) and tuned `vm.swappiness = 80`, `vm.vfs_cache_pressure = 100`, `vm.watermark_scale_factor = 20` to avoid CPU compression stalls under load.
+- **MacBook Thermal Fan Control (`mbpfan.conf`, `apply-performance-fixes.sh`)**:
+  - Added `mbpfan.conf` (`1300–6200 RPM`, `low_temp=58`, `high_temp=75`, `max_temp=84`) and one-command installer `apply-performance-fixes.sh` to deploy `lz4` ZRAM, `99-vm.conf`, and `mbpfan-git` (from `chaotic-aur`).
