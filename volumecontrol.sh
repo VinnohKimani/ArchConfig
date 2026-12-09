@@ -43,11 +43,17 @@ EOF
 notify_vol() {
     local vol=$1
     local delta_label=$2
-    angle=$((((vol + 2) / 5) * 5))
+    local bar_val=$vol
+    [ "$bar_val" -lt 0 ] && bar_val=0
+    [ "$bar_val" -gt 100 ] && bar_val=100
+    angle=$((((bar_val + 2) / 5) * 5))
     iconStyle="knob"
+    [ "$angle" -lt 0 ] && angle=0
     [ "$angle" -gt 100 ] && angle=100
     ico="$icodir/$iconStyle-$angle.svg"
-    [[ $isNotify == true ]] && notify-send -a "HyDE Notify" -r 8 -t 1500 -h int:value:"$vol" -i "$ico" "Volume (${delta_label})" "${vol}%  ·  $nsink"
+    local title="Volume (${delta_label})"
+    [ "$vol" -gt 100 ] && title="Volume (${delta_label}, Boost)"
+    [[ $isNotify == true ]] && notify-send -a "HyDE Notify" -r 8 -t 1500 -h int:value:"$bar_val" -i "$ico" "$title" "${vol}%  ·  $nsink"
 }
 notify_mute() {
     [ "$srce" == "@DEFAULT_AUDIO_SOURCE@" ] && srce="--default-source" || srce=""
@@ -60,11 +66,16 @@ notify_mute() {
     fi
 }
 change_volume() {
+    # Serialize rapid repeating keypresses so OSD progress bar & number stay in sync
+    exec 9>"/tmp/hyde_volume.lock"
+    flock -w 1 9 || return 0
+
     local action=$1
     local step=$2
     local device=$3
     local delta="-"
     local mode="--output-volume"
+    local before_vol=0
     [ "$action" = "i" ] && delta="+"
     [ "$srce" = "--default-source" ] && mode="--input-volume"
     case $device in
@@ -74,6 +85,7 @@ change_volume() {
             then
                 [ "$srce" = "--default-source" ] && srce="@DEFAULT_AUDIO_SOURCE@"
                 [ "$srce" = "" ] && srce="@DEFAULT_AUDIO_SINK@"
+                before_vol=$(wpctl get-volume "$srce" | awk '{printf "%.0f\n", $2 * 100}')
                 wpctl set-mute "$srce" 0
                 if [ "$isVolumeBoost" = true ]; then
                     $use_swayosd && swayosd-client $mode "$delta$step" --max-volume "${VOLUME_BOOST_LIMIT:-150}" && exit 0
@@ -83,8 +95,9 @@ change_volume() {
                     $use_swayosd && swayosd-client $mode "$delta$step" && exit 0
                     wpctl set-volume -l 1.0 "$srce" "$step%$delta"
                 fi
-                vol=$(wpctl get-volume "$srce" | awk '{print $2 * 100}')
+                vol=$(wpctl get-volume "$srce" | awk '{printf "%.0f\n", $2 * 100}')
             else
+                before_vol=$(pamixer "$srce" --get-volume)
                 pamixer "$srce" -u
                 if [ "$isVolumeBoost" = true ]; then
                     $use_swayosd && swayosd-client $mode "$delta$step" --max-volume "${VOLUME_BOOST_LIMIT:-150}" && exit 0
@@ -97,11 +110,19 @@ change_volume() {
             fi
             ;;
         "playerctl")
+            before_vol=$(playerctl --player="$srce" volume | awk '{ printf "%.0f\n", $0 * 100 }')
             playerctl --player="$srce" volume "$(awk -v step="$step" 'BEGIN {print step/100}')$delta"
             vol=$(playerctl --player="$srce" volume | awk '{ printf "%.0f\n", $0 * 100 }')
             ;;
     esac
-    notify_vol "$vol" "${delta}${step}%"
+    local actual_delta=$((vol - before_vol))
+    local delta_label="0%"
+    if [ "$actual_delta" -gt 0 ]; then
+        delta_label="+${actual_delta}%"
+    elif [ "$actual_delta" -lt 0 ]; then
+        delta_label="${actual_delta}%"
+    fi
+    notify_vol "$vol" "$delta_label"
 }
 toggle_mute() {
     local device=$1

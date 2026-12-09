@@ -301,3 +301,15 @@
 - **Standalone Hyprlock Theme Picker & Layouts**:
   - Added `select-lock-theme.sh` Rofi picker and bound `Super + Shift + U` to `~/.local/bin/select-lock-theme.sh` in `hyprland.lua`.
   - Synced all active Hyprlock themes (`Anurati`, `Arfan on Clouds`, `Batman Dark Knight`, `Catppuccin Mocha`, `HyDE`, `IBM Plex`, `IMB Xtented`, `Nord Glass`, `SF Pro`, `greetd`, `greetd-wallbash`, `theme.conf`) into `hyprlock/`.
+
+## Phase 30: 0% Brightness Floor, Synced OSD Progress Bars & Hyprland 0.57+ Screen Sleep Fix
+- **Screen & Keyboard Brightness Floor (`0%`)**:
+  - Removed the `<= 1%` clamp in `brightnesscontrol.sh` that reset `intel_backlight` back to `1%`, allowing screen brightness to step cleanly down to `0%` (`Off (0%)`).
+  - Updated `kbd_brightnesscontrol.sh` to clamp directly to `0%` whenever current level `<= step`, preventing residual LED glow from integer rounding on `smc::kbd_backlight`.
+- **Synced OSD Progress Bar & Number (Volume, Screen & Keyboard)**:
+  - Added per-device `flock` serialization in `volumecontrol.sh`, `brightnesscontrol.sh`, and `kbd_brightnesscontrol.sh` to prevent concurrent key-repeat (`repeating = true`) races from delivering out-of-order Dunst notifications.
+  - Fixed `wpctl get-volume` parsing in `volumecontrol.sh` to use integer rounding (`awk '{printf "%.0f\n", $2 * 100}'`), clamped Dunst's `0..100` progress bar hint with `(Boost)` indication above 100%, and computed actual before/after delta labels across all three scripts.
+  - Synced all three scripts to `~/.local/lib/hyde/`.
+- **Screen Sleep / DPMS Fix (`hypridle.conf`)**:
+  - Diagnosed `hyprctl dispatch dpms off` failing on Hyprland 0.57+ with a Lua syntax error (`')' expected near 'off'`), which prevented both display sleep and keyboard backlight shutoff.
+  - Updated `hypridle.conf` (and `~/.config/hypr/hypridle.conf`) to use `hyprctl dispatch 'hl.dsp.dpms({action = "off"})'` and `hyprctl dispatch 'hl.dsp.dpms({action = "on"})'`, added `after_sleep_cmd`, specified `--device='intel_backlight'` in the dim listener, and restarted `hyde-Hyprland-idle.service`.

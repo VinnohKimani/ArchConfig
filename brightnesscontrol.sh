@@ -22,39 +22,59 @@ EOF
 }
 
 send_notification() {
-    local action_label="$1"
-    brightness=$(brightnessctl --device="$DEVICE" -m | grep -o '[0-9]\+%' | head -c-2)
-    angle="$((((brightness + 2) / 5) * 5))"
+    local before="$1"
+    local after="$2"
+    local delta=$((after - before))
+    local angle=$((((after + 2) / 5) * 5))
+    [ "$angle" -lt 0 ] && angle=0
     [ "$angle" -gt 100 ] && angle=100
-    ico="$iconsDir/Wallbash-Icon/media/knob-$angle.svg"
-    [[ $isNotify == true ]] && notify-send -a "HyDE Notify" -r 7 -t 1500 -h int:value:"$brightness" -i "$ico" "Screen Brightness" "${brightness}% (${action_label})"
+    local ico="$iconsDir/Wallbash-Icon/media/knob-$angle.svg"
+    local state_text
+    if [[ "$after" -eq 0 ]]; then
+        state_text="Off (0%)"
+    elif [[ "$delta" -gt 0 ]]; then
+        state_text="${after}% (+${delta}%)"
+    elif [[ "$delta" -lt 0 ]]; then
+        state_text="${after}% (${delta}%)"
+    else
+        state_text="${after}%"
+    fi
+    [[ $isNotify == true ]] && notify-send -a "HyDE Notify" -r 7 -t 1500 -h int:value:"$after" -i "$ico" "Screen Brightness" "$state_text"
 }
 
 get_brightness() {
-    brightnessctl --device="$DEVICE" -m | grep -o '[0-9]\+%' | head -c-2
+    brightnessctl --device="$DEVICE" -m | awk -F, '{gsub(/%/, "", $4); print $4}'
 }
+
+# Serialize rapid repeating keypresses so OSD progress bar & number stay in sync
+exec 9>"/tmp/hyde_brightness_screen.lock"
+flock -w 1 9 || exit 0
 
 step=${BRIGHTNESS_STEPS:-5}
 step="${2:-$step}"
 
 case $1 in
 i | -i)
-    if [[ $(get_brightness) -lt 10 ]]; then
+    before=$(get_brightness)
+    if [[ "$before" -lt 10 ]]; then
         step=1
     fi
-    brightnessctl --device="$DEVICE" set +"$step"%
-    send_notification "+${step}%"
+    brightnessctl --device="$DEVICE" set "+${step}%" >/dev/null
+    after=$(get_brightness)
+    send_notification "$before" "$after"
     ;;
 d | -d)
-    if [[ $(get_brightness) -le 10 ]]; then
+    before=$(get_brightness)
+    if [[ "$before" -le 10 ]]; then
         step=1
     fi
-    if [[ $(get_brightness) -le 1 ]]; then
-        brightnessctl --device="$DEVICE" set "$step"%
+    if [[ "$before" -le "$step" ]]; then
+        brightnessctl --device="$DEVICE" set 0% >/dev/null
     else
-        brightnessctl --device="$DEVICE" set "$step"%-
+        brightnessctl --device="$DEVICE" set "${step}%-" >/dev/null
     fi
-    send_notification "-${step}%"
+    after=$(get_brightness)
+    send_notification "$before" "$after"
     ;;
 *) print_error ;;
 esac

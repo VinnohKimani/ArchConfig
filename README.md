@@ -28,7 +28,7 @@ A complete, production-grade configuration suite, hardware workarounds, and stab
 Arch-Configs/
 ├── README.md                  # Master repository documentation (this file)
 ├── SYSTEM_CONFIGS.md          # Comprehensive architectural reference & setup guide
-├── CHANGELOG.md               # Chronological log of system changes & modifications (Phases 1-29)
+├── CHANGELOG.md               # Chronological log of system changes & modifications (Phases 1-30)
 ├── config.jsonc               # Waybar / HyDE system status configuration
 ├── macos.jsonc                # macOS-inspired styling configuration for Waybar
 ├── user-style.css             # Custom desktop & panel CSS overrides
@@ -205,9 +205,14 @@ Arch-Configs/
 - **Hyprland 0.57+ Lua Display Switcher:** Migrated [display-switch.sh](display-switch.sh) from legacy `hyprctl keyword monitor` calls to native `hyprctl eval 'hl.monitor(...)'`.
 - **Standalone Lock Screen Theme Picker:** Added [select-lock-theme.sh](select-lock-theme.sh) (bound to `Super + Shift + U` in [hyprland.lua](hyprland.lua)) and tracked the full `hyprlock/` layout collection.
 
+### 19. 0% Brightness Floor, Synced OSD Progress Bars & Hyprland 0.57+ Screen Sleep Fix
+- **0% Screen & Keyboard Brightness:** Updated [brightnesscontrol.sh](brightnesscontrol.sh) and [kbd_brightnesscontrol.sh](kbd_brightnesscontrol.sh) to step cleanly down to `0%` (`Off (0%)`) instead of clamping at `1%` or leaving residual LED glow.
+- **Synced OSD Progress Bar & Number:** Added `flock` serialization, clean integer rounding (`printf "%.0f"` for `wpctl`), and post-change actual delta computation across [volumecontrol.sh](volumecontrol.sh), [brightnesscontrol.sh](brightnesscontrol.sh), and [kbd_brightnesscontrol.sh](kbd_brightnesscontrol.sh) so rapid/held key repeats no longer cause out-of-order Dunst progress bars or mismatched numbers.
+- **Screen Sleep (DPMS) Fix:** Migrated [hypridle.conf](hypridle.conf) from broken legacy `hyprctl dispatch dpms off/on` syntax to Hyprland 0.57+ Lua dispatcher syntax (`hyprctl dispatch 'hl.dsp.dpms({action = "off"})'` / `"on"`) and added `after_sleep_cmd` so the display properly turns off after 300s of idle and wakes cleanly.
+
 ##  In-Depth Documentation Index
 
 For complete step-by-step guides, configs, and architectural explanations:
 * **[SYSTEM_CONFIGS.md](SYSTEM_CONFIGS.md)** — Exhaustive system guide covering package lists, battery fixes, sleep safety, terminal fonts, power button protections, display scaling, screenshot persistence, and storage maintenance.
-* **[CHANGELOG.md](CHANGELOG.md)** — Detailed history of system modifications (Phases 1 through 29).
+* **[CHANGELOG.md](CHANGELOG.md)** — Detailed history of system modifications (Phases 1 through 30).
 * **[eduroam-jkuat/README.md](eduroam-jkuat/README.md)** — Step-by-step enterprise Wi-Fi installation, certificate validation, and diagnostic tool documentation.
