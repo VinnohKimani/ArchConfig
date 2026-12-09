@@ -25,7 +25,27 @@ APP_NAME="HyDE Alert"
 
 log() { printf '[safe-suspend] %s\n' "$*" >&2; }
 
-block() {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     log "suspend blocked: $*"
     notify-send -a "$APP_NAME" -u critical -i "battery-caution-symbolic" \
         "Suspend blocked" "$*" 2>/dev/null || true
@@ -36,6 +56,7 @@ ac_online() {
     local value
     value=$(cat "${AC_PATH}/online" 2>/dev/null) || return 1
     [[ $value == 0 || $value == 1 ]] || return 1
+  
     printf '%s\n' "$value"
 }
 
