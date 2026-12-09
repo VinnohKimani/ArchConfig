@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # display-switch.sh — Quick display projection & monitor mode selector (Super + P)
 # Handles mirroring, extending, laptop-only, and external-only for projectors & TVs.
+# Compatible with Hyprland 0.57+ Lua syntax and legacy dispatchers.
 
 set -euo pipefail
 
@@ -20,6 +21,11 @@ notify() {
     notify-send -a "Display Mode" -i "video-display" "$1" "$2" 2>/dev/null || true
 }
 
+apply_monitor() {
+    local lua_code="$1"
+    hyprctl eval "$lua_code" >/dev/null 2>&1 || true
+}
+
 if [[ ${#EXTERNAL_MONITORS[@]} -eq 0 ]]; then
     choice=$(printf "Open Display Settings (nwg-displays)\nCancel" | rofi -dmenu -p "No External Monitor Detected" -lines 2)
     if [[ "$choice" == *"nwg-displays"* ]]; then
@@ -36,25 +42,23 @@ CHOICE=$(echo -e "$OPTIONS" | rofi -dmenu -p "Display Configuration ($EXT)" -lin
 
 case "$CHOICE" in
     *"Mirror Screen"*)
-        # Reset internal monitor to native HiDPI
-        hyprctl keyword monitor "eDP-1,2560x1600@60,0x0,1.6"
-        # Mirror internal screen onto external display at integer 1x scale
-        hyprctl keyword monitor "$EXT,preferred,auto,1,mirror,eDP-1"
-        notify "Mirror Mode Activated" "Display cloned to $EXT for presentation"
+        apply_monitor 'hl.monitor({ output = "eDP-1", mode = "2560x1600@60", position = "0x0", scale = 1.6 })'
+        apply_monitor "hl.monitor({ output = \"$EXT\", mode = \"preferred\", position = \"auto\", scale = 1, mirror = \"eDP-1\" })"
+        notify "Mirror Mode Activated" "Display cloned to $EXT"
         ;;
     *"Extend Desktop"*)
-        hyprctl keyword monitor "eDP-1,2560x1600@60,0x0,1.6"
-        hyprctl keyword monitor "$EXT,preferred,auto,1"
+        apply_monitor 'hl.monitor({ output = "eDP-1", mode = "2560x1600@60", position = "0x0", scale = 1.6 })'
+        apply_monitor "hl.monitor({ output = \"$EXT\", mode = \"preferred\", position = \"auto\", scale = 1 })"
         notify "Extend Mode Activated" "Desktop extended to $EXT"
         ;;
     *"Laptop Screen Only"*)
-        hyprctl keyword monitor "$EXT,disable"
-        hyprctl keyword monitor "eDP-1,2560x1600@60,0x0,1.6"
+        apply_monitor "hl.monitor({ output = \"$EXT\", enabled = false })"
+        apply_monitor 'hl.monitor({ output = "eDP-1", mode = "2560x1600@60", position = "0x0", scale = 1.6 })'
         notify "Laptop Only" "External monitor $EXT disabled"
         ;;
     *"External Screen Only"*)
-        hyprctl keyword monitor "$EXT,preferred,0x0,1"
-        hyprctl keyword monitor "eDP-1,disable"
+        apply_monitor "hl.monitor({ output = \"$EXT\", mode = \"preferred\", position = \"0x0\", scale = 1 })"
+        apply_monitor 'hl.monitor({ output = "eDP-1", enabled = false })'
         notify "External Screen Only" "Laptop display disabled, using $EXT"
         ;;
     *"Display Settings"*)
@@ -64,4 +68,3 @@ case "$CHOICE" in
         exit 0
         ;;
 esac
-

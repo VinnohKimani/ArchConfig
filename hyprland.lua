@@ -271,7 +271,7 @@ hl.bind(MOD .. " + CTRL + space", hl.dsp.exec_cmd(hyde.sh.menu.emoji()), {
 hl.bind(MOD .. " + L", hl.dsp.exec_cmd("hyde-shell lock-session"), {
     description = "[Session] lock screen",
 })
-hl.bind(MOD .. " + SHIFT + U", hl.dsp.exec_cmd("hyde-shell hyprlock --select"), {
+hl.bind(MOD .. " + SHIFT + U", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/select-lock-theme.sh"), {
     description = "[Theming and Wallpaper] select Hyprlock layout",
 })
 

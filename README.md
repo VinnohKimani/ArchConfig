@@ -18,7 +18,7 @@ A complete, production-grade configuration suite, hardware workarounds, and stab
 | **Battery** | Internal Li-Poly (Degraded capacity) | UPower / ACPI | Calibrated monitor (20% low warning, 10% 1-min suspend timer) |
 | **Compositor**| Hyprland 0.57.2 (Wayland) | HyDE Lua framework | Native Lua API (`hyprland.lua`), macOS animations, Dunst, Waybar |
 | **Audio Subsystem**| Cirrus Logic CS4208 Dual Array | PipeWire / HDA Intel | Internal woofers active (`Pin 0x13`), 9-stage DSP anti-clipping filter |
-| **Memory / Swap**| 8GB DDR3L + Tiered Swap | zram-generator / fstab | 7.7GB ZRAM (`lz4`, prio 100) + 8GB SSD swapfile (prio 10) + `swappiness=150` |
+| **Memory / Swap**| 8GB DDR3L + Tiered Swap | zram-generator / fstab | 7.7GB ZRAM (`zstd`, prio 100) + 8GB SSD swapfile (prio 10) + `swappiness=180` |
 
 ---
 
@@ -28,7 +28,7 @@ A complete, production-grade configuration suite, hardware workarounds, and stab
 Arch-Configs/
 ├── README.md                  # Master repository documentation (this file)
 ├── SYSTEM_CONFIGS.md          # Comprehensive architectural reference & setup guide
-├── CHANGELOG.md               # Chronological log of system changes & modifications (Phases 1-16)
+├── CHANGELOG.md               # Chronological log of system changes & modifications (Phases 1-29)
 ├── config.jsonc               # Waybar / HyDE system status configuration
 ├── macos.jsonc                # macOS-inspired styling configuration for Waybar
 ├── user-style.css             # Custom desktop & panel CSS overrides
@@ -36,8 +36,9 @@ Arch-Configs/
 ├── hyprland.lua               # Hyprland 0.57+ (HyDE Lua) user overrides, keybindings, monitor & touchpad config
 ├── display-switch.sh          # Quick projector/display mode switcher (Super + P: Mirror, Extend, Single)
 ├── hypridle.conf              # Screen dim, lock screen, DPMS, and safe-suspend listeners
-├── zram-generator.conf        # Tier-1 ZRAM swap config (lz4, ram / 2, priority 100)
-├── 99-vm.conf                 # Kernel VM & 8GB RAM watermark/cache sysctl tuning
+├── zram-generator.conf        # Tier-1 ZRAM swap config (zstd, 100% ram, priority 100)
+├── 99-vm.conf                 # Kernel VM & 8GB RAM aggressive ZRAM sysctl tuning
+├── apply-aggressive-zram.sh   # Installer for aggressive ZSTD ZRAM & swappiness=180 tuning
 ├── 99-macbook-pro-2015-dsp.conf # Native PipeWire 9-stage anti-clipping EQ & speaker DSP for CS4208
 ├── cs4208-mbp121.fw           # HDA firmware patch enabling CS4208 Bass Woofers (Pin 0x13 / DAC 0x04)
 ├── alsa-macbook.conf          # snd_hda_intel modprobe config loading cs4208-mbp121.fw
@@ -58,11 +59,9 @@ Arch-Configs/
 ├── mac-rand.conf              # NetworkManager config disabling scan MAC randomization
 ├── ignore-power-key.conf      # systemd-logind config protecting against accidental power-key hits
 ├── hyprlock.sh                # HyDE hyprlock manager script with layout switcher fix
+├── select-lock-theme.sh       # Standalone Rofi picker for Hyprlock layouts (Super + Shift + U)
 ├── hyprlock.pam               # System PAM configuration for hyprlock using system-auth
-├── hyprlock/                  # Custom hyprlock layouts
-│   ├── macOS Sonoma.conf      # Apple glassmorphism layout with thin clock, avatar & battery
-│   ├── Minimalist Clock.conf  # High-contrast bold stacked time with Wallbash accents
-│   └── Cyberpunk HUD.conf     # Monospace sci-fi terminal layout with neon glowing border
+├── hyprlock/                  # Custom & synced Hyprlock layouts (Anurati, Batman, Catppuccin, macOS Sonoma, etc.)
 ├── apply-system-fixes.sh      # Automated root installer for ZRAM, swapfile, sysctl & woofers
 ├── apply-hardware-tweaks.sh   # Automated root installer for SPI wake, Bluetooth, Wi-Fi & power key
 └── eduroam-jkuat/             # Enterprise WPA-EAP Wi-Fi suite for university access
@@ -201,9 +200,14 @@ Arch-Configs/
   1. Packaged [refind-theme-batman/](refind-theme-batman/) with 2560x1600 Retina Batman silhouette wallpaper, glowing Neon Arch Linux logo, and custom matching Neon macOS Apple logo.
   2. Authored [install-batman-and-fix-boot.sh](install-batman-and-fix-boot.sh) which deletes `._*` ghost files from `/boot`, filters unused EFI directories (`EFI/BOOT`, `EFI/kali`, `EFI/tools`, `EFI/OC`, `grub`), removes unclickable buttons, and pins rEFInd (`Boot0080`) as default in NVRAM.
 
+### 18. Aggressive ZSTD ZRAM, Lua Display Switcher & Standalone Lock Theme Picker
+- **Aggressive ZSTD ZRAM (`apply-aggressive-zram.sh`):** Updated [zram-generator.conf](zram-generator.conf) to `zram-size = ram` with `zstd` compression and tuned [99-vm.conf](99-vm.conf) (`vm.swappiness = 180`, `vm.vfs_cache_pressure = 75`, `vm.watermark_scale_factor = 150`) to proactively compress idle background pages in RAM.
+- **Hyprland 0.57+ Lua Display Switcher:** Migrated [display-switch.sh](display-switch.sh) from legacy `hyprctl keyword monitor` calls to native `hyprctl eval 'hl.monitor(...)'`.
+- **Standalone Lock Screen Theme Picker:** Added [select-lock-theme.sh](select-lock-theme.sh) (bound to `Super + Shift + U` in [hyprland.lua](hyprland.lua)) and tracked the full `hyprlock/` layout collection.
+
 ##  In-Depth Documentation Index
 
 For complete step-by-step guides, configs, and architectural explanations:
 * **[SYSTEM_CONFIGS.md](SYSTEM_CONFIGS.md)** — Exhaustive system guide covering package lists, battery fixes, sleep safety, terminal fonts, power button protections, display scaling, screenshot persistence, and storage maintenance.
-* **[CHANGELOG.md](CHANGELOG.md)** — Detailed history of system modifications (Phases 1 through 16).
+* **[CHANGELOG.md](CHANGELOG.md)** — Detailed history of system modifications (Phases 1 through 29).
 * **[eduroam-jkuat/README.md](eduroam-jkuat/README.md)** — Step-by-step enterprise Wi-Fi installation, certificate validation, and diagnostic tool documentation.

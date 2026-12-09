@@ -290,3 +290,14 @@
   - Created `refind-theme-batman/` based on `rEFInd-BatmanNeon` with Retina 2560x1600 wallpaper, high-resolution Neon Arch Linux logo, and matching custom Neon macOS Apple logo.
   - Configured `theme.conf` with `hideui singleuser,hints,arrows,label,badges,tools` to remove unclickable power buttons and drive badges.
   - Created `install-batman-and-fix-boot.sh` which purges macOS `._*` resource fork ghost files, blacklists unused EFI stubs (`EFI/BOOT`, `EFI/kali`, `EFI/tools`, `EFI/OC`, `grub`), and pins rEFInd (`Boot0080`) as default in NVRAM via `efibootmgr`.
+
+## Phase 29: Aggressive ZSTD ZRAM, Lua Display Switcher & Hyprlock Theme Picker
+- **Aggressive ZSTD ZRAM Architecture**:
+  - Updated `zram-generator.conf` to `zram-size = ram` with `compression-algorithm = zstd` and `swap-priority = 100`.
+  - Updated `99-vm.conf` with `vm.swappiness = 180`, `vm.vfs_cache_pressure = 75`, and `vm.watermark_scale_factor = 150` to proactively compress cold background pages in RAM.
+  - Added `apply-aggressive-zram.sh` to deploy and verify the new ZRAM and sysctl configuration.
+- **Hyprland 0.57+ Lua Display Switcher**:
+  - Migrated `display-switch.sh` from deprecated `hyprctl keyword monitor` commands to native `hyprctl eval 'hl.monitor(...)'` Lua calls.
+- **Standalone Hyprlock Theme Picker & Layouts**:
+  - Added `select-lock-theme.sh` Rofi picker and bound `Super + Shift + U` to `~/.local/bin/select-lock-theme.sh` in `hyprland.lua`.
+  - Synced all active Hyprlock themes (`Anurati`, `Arfan on Clouds`, `Batman Dark Knight`, `Catppuccin Mocha`, `HyDE`, `IBM Plex`, `IMB Xtented`, `Nord Glass`, `SF Pro`, `greetd`, `greetd-wallbash`, `theme.conf`) into `hyprlock/`.
