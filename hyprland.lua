@@ -160,8 +160,9 @@ hl.gesture({
 hl.on("hyprland.start", function()
     -- Realtime event-driven MagSafe charger plug/unplug notifier
     hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/battery-monitor.sh")
-    -- Ensure sound card is on Analog Stereo Duplex (not Pro Audio) and route via MacBook DSP EQ
-    hl.exec_cmd("pactl set-card-profile alsa_card.pci-0000_00_1b.0 output:analog-stereo+input:analog-stereo && pactl set-sink-volume alsa_output.pci-0000_00_1b.0.analog-stereo 100% && pactl set-default-sink effect_input.macbook_dsp")
+    -- Ensure sound card is on Analog Stereo Duplex (not Pro Audio); WirePlumber auto-selects
+    -- Bluetooth (2500) > MacBook DSP (1050) > raw speakers (1009) without hard-pinning a default sink.
+    hl.exec_cmd("pactl set-card-profile alsa_card.pci-0000_00_1b.0 output:analog-stereo+input:analog-stereo && pactl set-sink-volume alsa_output.pci-0000_00_1b.0.analog-stereo 100%")
 end)
 
 -- ----------------------------------------------------------------------------

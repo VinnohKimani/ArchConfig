@@ -331,4 +331,5 @@
 - **Resolution**:
   - Lowered `effect_input.macbook_dsp` priority to `1050` in `99-macbook-pro-2015-dsp.conf` (and `~/.config/pipewire/pipewire.conf.d/99-macbook-pro-2015-dsp.conf`), keeping it above raw internal ALSA speakers (`1009`) when no Bluetooth audio device is connected.
   - Added `51-bluetooth-priority.conf` (deployed to `~/.config/wireplumber/wireplumber.conf.d/51-bluetooth-priority.conf`) giving `bluez_output.*` sinks `priority.session = 2500` / `priority.driver = 2500` and enabling `sbc-xq`, `msbc`, hardware volume, and `auto-connect` for A2DP/HFP/HSP profiles.
-  - Restarted `pipewire`, `pipewire-pulse`, and `wireplumber` and verified live priorities.
+  - Removed the hard-pinned `pactl set-default-sink effect_input.macbook_dsp` startup command from `hyprland.lua` (which wrote `default.configured.audio.sink` into `~/.local/state/wireplumber/default-nodes` and overrode WirePlumber's priority rules) and cleared the pinned default with `wpctl clear-default`.
+  - Restarted `pipewire`, `pipewire-pulse`, and `wireplumber` and verified automatic switching to `bluez_output.*` (A2DP AAC).
