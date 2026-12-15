@@ -28,7 +28,7 @@ A complete, production-grade configuration suite, hardware workarounds, and stab
 Arch-Configs/
 ├── README.md                  # Master repository documentation (this file)
 ├── SYSTEM_CONFIGS.md          # Comprehensive architectural reference & setup guide
-├── CHANGELOG.md               # Chronological log of system changes & modifications (Phases 1-31)
+├── CHANGELOG.md               # Chronological log of system changes & modifications (Phases 1-32)
 ├── config.jsonc               # Waybar / HyDE system status configuration
 ├── macos.jsonc                # macOS-inspired styling configuration for Waybar
 ├── user-style.css             # Custom desktop & panel CSS overrides
@@ -41,7 +41,8 @@ Arch-Configs/
 ├── mbpfan.conf                # MacBook Pro 2015 SMC thermal fan curve (1300-6200 RPM, max at 84°C)
 ├── apply-performance-fixes.sh # One-command installer for lz4 ZRAM, VM sysctl & mbpfan
 ├── apply-aggressive-zram.sh   # Legacy installer for aggressive ZSTD ZRAM tuning
-├── 99-macbook-pro-2015-dsp.conf # Native PipeWire 9-stage anti-clipping EQ & speaker DSP for CS4208
+├── 99-macbook-pro-2015-dsp.conf # Native PipeWire 9-stage anti-clipping EQ & speaker DSP for CS4208 (prio 1050)
+├── 51-bluetooth-priority.conf # WirePlumber 0.5 Bluetooth audio priority (2500) & auto-switch config
 ├── cs4208-mbp121.fw           # HDA firmware patch enabling CS4208 Bass Woofers (Pin 0x13 / DAC 0x04)
 ├── alsa-macbook.conf          # snd_hda_intel modprobe config loading cs4208-mbp121.fw
 ├── enable-cs4208-woofers.py   # Live HDA verb enabler for CS4208 dual-speaker/woofer array
@@ -217,9 +218,15 @@ Arch-Configs/
 - **Low-CPU `lz4` ZRAM ([zram-generator.conf](zram-generator.conf), [99-vm.conf](99-vm.conf)):** Reverted from CPU-heavy `zstd` + `swappiness=180` to fast `lz4` (`min(ram / 2, 4096)`) with `vm.swappiness = 80` and `vm.watermark_scale_factor = 20` to prevent compression stalls during video playback and calls.
 - **Thermal Fan Control ([mbpfan.conf](mbpfan.conf), [apply-performance-fixes.sh](apply-performance-fixes.sh)):** Added MacBookPro12,1 fan curve (`1300–6200 RPM`, full speed by `84°C`) via `mbpfan-git` to stop the CPU from hitting 92°C+ at half fan speed.
 
+### 21. Bluetooth Audio Auto-Switching & Priority (WirePlumber 0.5 + PipeWire DSP)
+- **Problem:** `effect_input.macbook_dsp` had `priority.session = 2000`, which outranked Bluetooth A2DP headphones/earpods (~`1000`), preventing PipeWire/WirePlumber from automatically routing audio to Bluetooth devices upon connection.
+- **Resolution:**
+  1. Lowered `effect_input.macbook_dsp` priority to `1050` in [99-macbook-pro-2015-dsp.conf](99-macbook-pro-2015-dsp.conf) (still above raw internal speakers at `1009`).
+  2. Added [51-bluetooth-priority.conf](51-bluetooth-priority.conf) (`~/.config/wireplumber/wireplumber.conf.d/51-bluetooth-priority.conf`) assigning `priority.session = 2500` / `priority.driver = 2500` to all `bluez_output.*` sinks with `bluez5.auto-connect`, `sbc-xq`, `msbc`, and hardware volume enabled so Bluetooth earpods take over automatically when connected and fall back cleanly to MacBook DSP speakers on disconnect.
+
 ##  In-Depth Documentation Index
 
 For complete step-by-step guides, configs, and architectural explanations:
 * **[SYSTEM_CONFIGS.md](SYSTEM_CONFIGS.md)** — Exhaustive system guide covering package lists, battery fixes, sleep safety, terminal fonts, power button protections, display scaling, screenshot persistence, and storage maintenance.
-* **[CHANGELOG.md](CHANGELOG.md)** — Detailed history of system modifications (Phases 1 through 31).
+* **[CHANGELOG.md](CHANGELOG.md)** — Detailed history of system modifications (Phases 1 through 32).
 * **[eduroam-jkuat/README.md](eduroam-jkuat/README.md)** — Step-by-step enterprise Wi-Fi installation, certificate validation, and diagnostic tool documentation.

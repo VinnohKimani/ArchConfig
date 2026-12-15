@@ -324,3 +324,11 @@
   - Reverted ZRAM from `zstd` (`100% ram`) to `lz4` (`min(ram / 2, 4096)`) and tuned `vm.swappiness = 80`, `vm.vfs_cache_pressure = 100`, `vm.watermark_scale_factor = 20` to avoid CPU compression stalls under load.
 - **MacBook Thermal Fan Control (`mbpfan.conf`, `apply-performance-fixes.sh`)**:
   - Added `mbpfan.conf` (`1300–6200 RPM`, `low_temp=58`, `high_temp=75`, `max_temp=84`) and one-command installer `apply-performance-fixes.sh` to deploy `lz4` ZRAM, `99-vm.conf`, and `mbpfan-git` (from `chaotic-aur`).
+
+## Phase 32: Bluetooth Audio Auto-Switching & WirePlumber Priority Fix
+- **Problem**:
+  - `effect_input.macbook_dsp` in `99-macbook-pro-2015-dsp.conf` was configured with `priority.session = 2000` / `priority.driver = 2000`, outranking Bluetooth A2DP sinks (~`1000`) and preventing automatic audio switching to Bluetooth earpods/headphones on connect.
+- **Resolution**:
+  - Lowered `effect_input.macbook_dsp` priority to `1050` in `99-macbook-pro-2015-dsp.conf` (and `~/.config/pipewire/pipewire.conf.d/99-macbook-pro-2015-dsp.conf`), keeping it above raw internal ALSA speakers (`1009`) when no Bluetooth audio device is connected.
+  - Added `51-bluetooth-priority.conf` (deployed to `~/.config/wireplumber/wireplumber.conf.d/51-bluetooth-priority.conf`) giving `bluez_output.*` sinks `priority.session = 2500` / `priority.driver = 2500` and enabling `sbc-xq`, `msbc`, hardware volume, and `auto-connect` for A2DP/HFP/HSP profiles.
+  - Restarted `pipewire`, `pipewire-pulse`, and `wireplumber` and verified live priorities.
