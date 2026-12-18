@@ -13,7 +13,12 @@ gtkIcon="${gtkIcon:-Tela-circle-dracula}"
 iconsDir="${iconsDir:-$XDG_DATA_HOME/icons}"
 cacheDir="${cacheDir:-$XDG_CACHE_HOME/hyde}"
 WALLBASH_SCRIPTS="${WALLBASH_SCRIPTS:-$hydeConfDir/wallbash/scripts}"
-hypr_border=10
+if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+  hypr_border="$(hyprctl -j getoption decoration:rounding 2>/dev/null | jq -r '.int // empty')"
+  hypr_width="$(hyprctl -j getoption general:border_size 2>/dev/null | jq -r '.int // empty')"
+fi
+hypr_border="${hypr_border:-10}"
+hypr_width="${hypr_width:-2}"
 dunstDir="${confDir}/dunst"
 allIcons=$(find "${XDG_DATA_HOME:-$HOME/.local/share}/icons" -mindepth 1 -maxdepth 2 -name "icon-theme.cache" -print0 | xargs -0 -n1 dirname | xargs -n1 basename | paste -sd, -)
 
@@ -66,15 +71,6 @@ format = "<span font='11' weight='bold'>%s</span>\n%b"
 appname = "HyDE Power"
 format = "<span font='11' weight='bold'>%s</span>\n%b"
 
-
-
-[urgency_critical]
-background = "#f5e0dc"
-foreground = "#1e1e2e"
-frame_color = "#f38ba8"
-default_icon = "${iconsDir}/Wallbash-Icon/critical.svg"
-timeout = 0
-
 # ------------------------------------------------------------------------------
 
 WARN
@@ -93,6 +89,10 @@ cat <<MANDATORY >>"${dunstDir}/dunstrc"
 # font_size = 10
 font = ${font_name:-mononoki Nerd Font} ${font_size:-8},JetBrainsMono Nerd Font ${font_size:-8}
 
+corner_radius = ${hypr_border}
+icon_corner_radius = ${hypr_border}
+frame_width = 0
+
 dmenu = $(which rofi) -config notification -dmenu -p dunst:
 
 
@@ -103,6 +103,10 @@ MANDATORY
 
 mkdir -p "${cacheDir}/wallbash"
 envsubst <"${cacheDir}/wallbash/dunst.conf" >>"${dunstDir}/dunstrc"
+if [ "${enableWallDcol:-0}" -eq 0 ] && [ -n "${HYDE_THEME_DIR:-}" ] && [ -f "${HYDE_THEME_DIR}/dunst.theme" ]; then
+    printf '\n# Theme override: %s/dunst.theme\n' "${HYDE_THEME_DIR}" >>"${dunstDir}/dunstrc"
+    envsubst <"${HYDE_THEME_DIR}/dunst.theme" >>"${dunstDir}/dunstrc"
+fi
 killall dunst 2>/dev/null || true
 if command -v hyde-shell >/dev/null 2>&1; then
     hyde-shell app -u hyde-notifications.service -t service -- dunst
