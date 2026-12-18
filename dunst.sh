@@ -91,7 +91,7 @@ font = ${font_name:-mononoki Nerd Font} ${font_size:-8},JetBrainsMono Nerd Font 
 
 corner_radius = ${hypr_border}
 icon_corner_radius = ${hypr_border}
-frame_width = 0
+frame_width = ${hypr_width}
 
 dmenu = $(which rofi) -config notification -dmenu -p dunst:
 
