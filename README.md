@@ -28,7 +28,7 @@ A complete, production-grade configuration suite, hardware workarounds, and stab
 Arch-Configs/
 ├── README.md                  # Master repository documentation (this file)
 ├── SYSTEM_CONFIGS.md          # Comprehensive architectural reference & setup guide
-├── CHANGELOG.md               # Chronological log of system changes & modifications (Phases 1-32)
+├── CHANGELOG.md               # Chronological log of system changes & modifications (Phases 1-34)
 ├── config.jsonc               # Waybar / HyDE system status configuration
 ├── macos.jsonc                # macOS-inspired styling configuration for Waybar
 ├── user-style.css             # Custom desktop & panel CSS overrides
@@ -67,6 +67,12 @@ Arch-Configs/
 ├── hyprlock/                  # Custom & synced Hyprlock layouts (Anurati, Batman, Catppuccin, macOS Sonoma, etc.)
 ├── apply-system-fixes.sh      # Automated root installer for ZRAM, swapfile, sysctl & woofers
 ├── apply-hardware-tweaks.sh   # Automated root installer for SPI wake, Bluetooth, Wi-Fi & power key
+├── ide/                       # VS Code & Antigravity IDE synced settings, extension lists & installer
+│   ├── antigravity-settings.json # Antigravity IDE user settings (auto-save, Prettier, zsh/Nerd Font, native theme)
+│   ├── vscode-settings.json   # VS Code user settings snapshot
+│   ├── antigravity-extensions.txt # 43 installed Antigravity IDE extensions (Open VSX compatible)
+│   ├── vscode-extensions.txt  # 52 installed VS Code extensions
+│   └── sync-ide-extensions.sh # Automated restore script for IDE settings & extensions
 └── eduroam-jkuat/             # Enterprise WPA-EAP Wi-Fi suite for university access
     ├── README.md              # Eduroam setup, security model, and troubleshooting guide
     ├── eduroam.8021x          # WPA-EAP PEAP/MSCHAPv2 profile template (credentials redacted)
@@ -224,9 +230,22 @@ Arch-Configs/
   1. Lowered `effect_input.macbook_dsp` priority to `1050` in [99-macbook-pro-2015-dsp.conf](99-macbook-pro-2015-dsp.conf) (still above raw internal speakers at `1009`).
   2. Added [51-bluetooth-priority.conf](51-bluetooth-priority.conf) (`~/.config/wireplumber/wireplumber.conf.d/51-bluetooth-priority.conf`) assigning `priority.session = 2500` / `priority.driver = 2500` to all `bluez_output.*` sinks with `bluez5.auto-connect`, `sbc-xq`, `msbc`, and hardware volume enabled so Bluetooth earpods take over automatically when connected and fall back cleanly to MacBook DSP speakers on disconnect.
 
+### 22. Theme & Wallpaper-Synced Borderless Notifications (Dunst + Wallbash)
+- **Dynamic Palette & Progress Bars ([dunst.dcol](dunst.dcol)):** Wired `urgency_low`, `urgency_normal`, and `urgency_critical` (previously hardcoded to Catppuccin) to Wallbash color slots with gradient progress bar accents (`highlight`) for screen brightness, keyboard backlight, and volume OSDs, plus near-transparent `frame_color` (`03` alpha) for a clean borderless look matching Waybar pills.
+- **Dynamic Theme Rounding & Per-Theme Overrides ([dunst.sh](dunst.sh)):** Replaced hardcoded `hypr_border=10` with live Hyprland `decoration:rounding` queries, enforced `frame_width = 0`, and added optional per-theme `~/.config/hyde/themes/<Theme>/dunst.theme` override loading in Theme mode (`enableWallDcol=0`).
+
+### 23. VS Code & Antigravity IDE Settings and Extension Sync ([ide/](ide/))
+- **Synced Settings ([ide/antigravity-settings.json](ide/antigravity-settings.json), [ide/vscode-settings.json](ide/vscode-settings.json)):**
+  - Enabled Auto Save (`"files.autoSave": "afterDelay"`), Prettier default formatter (`esbenp.prettier-vscode`) with format on save & paste, smooth caret animation (`"on"`), expand cursor blinking, word wrap, auto-update JS/TS imports on file move, `explorer.confirmDelete: false`, `git.confirmSync: false`, right sidebar, compact menu bar, and integrated `zsh` terminal with `CaskaydiaCove Nerd Font` + font ligatures.
+  - Preserved Antigravity IDE's native color theme and built-in AI features (skipping `One Dark Pro Night Flat`, `workbench.settings.showAISearchToggle: false`, `chat.disableAIFeatures: true`, and stale macOS `/var/folders/...` Postman paths).
+- **Synced Extensions ([ide/antigravity-extensions.txt](ide/antigravity-extensions.txt), [ide/vscode-extensions.txt](ide/vscode-extensions.txt)):**
+  - Installed all **43 Open VSX-compatible extensions** in Antigravity IDE (out of 52 in VS Code), including Prettier, GitLens, Tailwind CSS, Ruff, Python/Debugpy, Rust Analyzer, Go, Red Hat Java + Java Pack, MySQL/SQLite tools, Postman, EchoAPI, Docker/Containers, CMake/Makefile, Material Icon Theme, Live Server/Five Server, Quokka, tldraw, WakaTime, and GitHub Actions.
+  - **10 VS Code-only / unavailable on Open VSX:** `ms-python.vscode-pylance`, `ms-vscode.cpptools`, `ms-vscode.cpptools-extension-pack`, `ms-vscode.cpp-devtools`, `ms-vscode-remote.remote-containers`, `ms-vscode.js-debug-nightly`, `casseopeian.casseopeian-light-pink`, `manishsencha.readme-preview`, `bracketpaircolordlw.bracket-pair-color-dlw`, and `bianxianyang.htmlplay`.
+- **Reproducible Restore:** Run [ide/sync-ide-extensions.sh](ide/sync-ide-extensions.sh) to deploy settings and install all tracked extensions on a fresh setup.
+
 ##  In-Depth Documentation Index
 
 For complete step-by-step guides, configs, and architectural explanations:
 * **[SYSTEM_CONFIGS.md](SYSTEM_CONFIGS.md)** — Exhaustive system guide covering package lists, battery fixes, sleep safety, terminal fonts, power button protections, display scaling, screenshot persistence, and storage maintenance.
-* **[CHANGELOG.md](CHANGELOG.md)** — Detailed history of system modifications (Phases 1 through 32).
+* **[CHANGELOG.md](CHANGELOG.md)** — Detailed history of system modifications (Phases 1 through 34).
 * **[eduroam-jkuat/README.md](eduroam-jkuat/README.md)** — Step-by-step enterprise Wi-Fi installation, certificate validation, and diagnostic tool documentation.

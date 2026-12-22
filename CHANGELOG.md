@@ -333,3 +333,20 @@
   - Added `51-bluetooth-priority.conf` (deployed to `~/.config/wireplumber/wireplumber.conf.d/51-bluetooth-priority.conf`) giving `bluez_output.*` sinks `priority.session = 2500` / `priority.driver = 2500` and enabling `sbc-xq`, `msbc`, hardware volume, and `auto-connect` for A2DP/HFP/HSP profiles.
   - Removed the hard-pinned `pactl set-default-sink effect_input.macbook_dsp` startup command from `hyprland.lua` (which wrote `default.configured.audio.sink` into `~/.local/state/wireplumber/default-nodes` and overrode WirePlumber's priority rules) and cleared the pinned default with `wpctl clear-default`.
   - Restarted `pipewire`, `pipewire-pulse`, and `wireplumber` and verified automatic switching to `bluez_output.*` (A2DP AAC).
+
+## Phase 33: Theme & Wallpaper-Synced Borderless Notifications (Dunst + Wallbash)
+- **Wallbash Dunst Template (`dunst.dcol` & `~/.local/share/wallbash/always/dunst.dcol`)**:
+  - Added gradient progress bar accents (`highlight`) for `urgency_low` and `urgency_normal` so screen brightness, keyboard backlight, and volume OSD bars dynamically match each wallpaper/theme.
+  - Moved `[urgency_critical]` from hardcoded Catppuccin colors in `dunst.sh` into `dunst.dcol` so critical alerts also adapt to the active wallpaper/theme palette.
+  - Kept `frame_color` near-transparent (`03` alpha) across all urgency levels for a clean borderless look matching Waybar pills.
+- **Wallbash Dunst Generator (`dunst.sh` & `~/.local/share/wallbash/scripts/dunst.sh`)**:
+  - Replaced hardcoded `hypr_border=10` with dynamic Hyprland `decoration:rounding` queries and enforced `frame_width = 0`.
+  - Added optional per-theme override support: in Theme mode (`enableWallDcol=0`), `~/.config/hyde/themes/<ThemeName>/dunst.theme` is appended automatically if present.
+
+## Phase 34: VS Code & Antigravity IDE Settings and Extension Sync
+- **Settings Synchronization (`ide/antigravity-settings.json`, `ide/vscode-settings.json`)**:
+  - Synced core editor, formatting, terminal, and workflow settings from `~/.config/Code/User/settings.json` into `~/.config/Antigravity IDE/User/settings.json`: `files.autoSave: "afterDelay"`, `editor.defaultFormatter: "esbenp.prettier-vscode"`, `editor.formatOnSave: true`, `editor.formatOnPaste: true`, `editor.cursorSmoothCaretAnimation: "on"`, `editor.cursorBlinking: "expand"`, `editor.wordWrap: "on"`, `terminal.integrated.fontFamily: "CaskaydiaCove Nerd Font"`, `terminal.integrated.fontLigatures.enabled: true`, `terminal.integrated.defaultProfile.linux: "zsh"`, `js/ts.updateImportsOnFileMove.enabled: "always"`, `explorer.confirmDelete: false`, `git.confirmSync: false`, `workbench.sideBar.location: "right"`, `window.menuBarVisibility: "compact"`, and `go.toolsManagement.autoUpdate: true`.
+  - Preserved Antigravity IDE's native color theme and built-in AI features by excluding `workbench.colorTheme` (`One Dark Pro Night Flat`), `workbench.settings.showAISearchToggle: false`, `chat.disableAIFeatures: true`, and stale macOS `/var/folders/...` Postman paths.
+- **Extensions Synchronization (`ide/antigravity-extensions.txt`, `ide/vscode-extensions.txt`, `ide/sync-ide-extensions.sh`)**:
+  - Installed all **43 Open VSX-compatible extensions** in Antigravity IDE (matching the 52 extensions in VS Code except 10 proprietary Microsoft Marketplace-only or unpublished Open VSX extensions: `ms-python.vscode-pylance`, `ms-vscode.cpptools`, `ms-vscode.cpptools-extension-pack`, `ms-vscode.cpp-devtools`, `ms-vscode-remote.remote-containers`, `ms-vscode.js-debug-nightly`, `casseopeian.casseopeian-light-pink`, `manishsencha.readme-preview`, `bracketpaircolordlw.bracket-pair-color-dlw`, and `bianxianyang.htmlplay`).
+  - Added `ide/sync-ide-extensions.sh` to reproduce both IDE configurations and extension sets cleanly on fresh installs.
