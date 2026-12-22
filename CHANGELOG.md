@@ -350,3 +350,12 @@
 - **Extensions Synchronization (`ide/antigravity-extensions.txt`, `ide/vscode-extensions.txt`, `ide/sync-ide-extensions.sh`)**:
   - Installed all **43 Open VSX-compatible extensions** in Antigravity IDE (matching the 52 extensions in VS Code except 10 proprietary Microsoft Marketplace-only or unpublished Open VSX extensions: `ms-python.vscode-pylance`, `ms-vscode.cpptools`, `ms-vscode.cpptools-extension-pack`, `ms-vscode.cpp-devtools`, `ms-vscode-remote.remote-containers`, `ms-vscode.js-debug-nightly`, `casseopeian.casseopeian-light-pink`, `manishsencha.readme-preview`, `bracketpaircolordlw.bracket-pair-color-dlw`, and `bianxianyang.htmlplay`).
   - Added `ide/sync-ide-extensions.sh` to reproduce both IDE configurations and extension sets cleanly on fresh installs.
+
+## Phase 35: Custom Dunst Notification Sound Handler
+- **Custom Chimes (`sounds/notify.wav`, `sounds/critical.wav` → `~/.local/share/sounds/custom/`)**:
+  - Generated a soft two-note ascending glass chime (`notify.wav`) for normal/low notifications and a distinct three-note alert chime (`critical.wav`) for critical alerts.
+- **Dunst Sound Script (`dunst-sound.sh` → `~/.local/bin/dunst-sound.sh`)**:
+  - Plays notification sounds via PipeWire (`pw-play --volume=0.65`, with `paplay` fallback) and includes a 250ms `flock` debounce to prevent overlapping bursts.
+  - Filters out `HyDE Notify` volume and screen/keyboard brightness OSD notifications so holding media keys stays silent.
+- **Dunst Integration (`dunst.sh` & `~/.local/share/wallbash/scripts/dunst.sh`)**:
+  - Added a `[play_sound]` rule (`summary = "*"`, `script = "${HOME}/.local/bin/dunst-sound.sh"`) so notification audio persists across every Wallbash theme/wallpaper reload.

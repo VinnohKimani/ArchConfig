@@ -71,6 +71,10 @@ format = "<span font='11' weight='bold'>%s</span>\n%b"
 appname = "HyDE Power"
 format = "<span font='11' weight='bold'>%s</span>\n%b"
 
+[play_sound]
+summary = "*"
+script = "${HOME}/.local/bin/dunst-sound.sh"
+
 # ------------------------------------------------------------------------------
 
 WARN

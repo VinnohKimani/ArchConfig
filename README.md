@@ -28,7 +28,7 @@ A complete, production-grade configuration suite, hardware workarounds, and stab
 Arch-Configs/
 ├── README.md                  # Master repository documentation (this file)
 ├── SYSTEM_CONFIGS.md          # Comprehensive architectural reference & setup guide
-├── CHANGELOG.md               # Chronological log of system changes & modifications (Phases 1-34)
+├── CHANGELOG.md               # Chronological log of system changes & modifications (Phases 1-35)
 ├── config.jsonc               # Waybar / HyDE system status configuration
 ├── macos.jsonc                # macOS-inspired styling configuration for Waybar
 ├── user-style.css             # Custom desktop & panel CSS overrides
@@ -56,6 +56,8 @@ Arch-Configs/
 ├── battery-fix.sh             # Finds/disarms the old countdown notifier and installs the trio
 ├── dunst.sh                   # HyDE notification daemon theme generator & launcher
 ├── dunst.dcol                 # Dynamic Wallbash color palette template for Dunst
+├── dunst-sound.sh             # Dunst notification sound handler (custom chimes, OSD filter & debounce)
+├── sounds/                    # Custom notification chime audio files (notify.wav, critical.wav)
 ├── macbook-wakeup.service     # Systemd unit enabling Apple SPI keyboard/trackpad ACPI wake (SPIT)
 ├── btusb.conf                 # Modprobe config disabling Bluetooth autosuspend (fixes 15s wake hang)
 ├── brcmfmac.conf              # Modprobe config disabling buggy Broadcom Wi-Fi offload (fixes 5GHz drops)
@@ -230,9 +232,12 @@ Arch-Configs/
   1. Lowered `effect_input.macbook_dsp` priority to `1050` in [99-macbook-pro-2015-dsp.conf](99-macbook-pro-2015-dsp.conf) (still above raw internal speakers at `1009`).
   2. Added [51-bluetooth-priority.conf](51-bluetooth-priority.conf) (`~/.config/wireplumber/wireplumber.conf.d/51-bluetooth-priority.conf`) assigning `priority.session = 2500` / `priority.driver = 2500` to all `bluez_output.*` sinks with `bluez5.auto-connect`, `sbc-xq`, `msbc`, and hardware volume enabled so Bluetooth earpods take over automatically when connected and fall back cleanly to MacBook DSP speakers on disconnect.
 
-### 22. Theme & Wallpaper-Synced Borderless Notifications (Dunst + Wallbash)
+### 22. Theme & Wallpaper-Synced Borderless Notifications & Custom Sounds (Dunst + Wallbash)
 - **Dynamic Palette & Progress Bars ([dunst.dcol](dunst.dcol)):** Wired `urgency_low`, `urgency_normal`, and `urgency_critical` (previously hardcoded to Catppuccin) to Wallbash color slots with gradient progress bar accents (`highlight`) for screen brightness, keyboard backlight, and volume OSDs, plus near-transparent `frame_color` (`03` alpha) for a clean borderless look matching Waybar pills.
-- **Dynamic Theme Rounding & Per-Theme Overrides ([dunst.sh](dunst.sh)):** Replaced hardcoded `hypr_border=10` with live Hyprland `decoration:rounding` queries, enforced `frame_width = 0`, and added optional per-theme `~/.config/hyde/themes/<Theme>/dunst.theme` override loading in Theme mode (`enableWallDcol=0`).
+- **Dynamic Theme Rounding & Per-Theme Overrides ([dunst.sh](dunst.sh)):** Replaced hardcoded `hypr_border=10` with live Hyprland `decoration:rounding` queries, enforced `frame_width = 0`, added optional per-theme `~/.config/hyde/themes/<Theme>/dunst.theme` override loading in Theme mode (`enableWallDcol=0`), and registered the `[play_sound]` rule invoking `~/.local/bin/dunst-sound.sh`.
+- **Custom Notification Sounds ([dunst-sound.sh](dunst-sound.sh), [sounds/](sounds/)):**
+  - Plays custom PipeWire chimes via `pw-play` (`~/.local/share/sounds/custom/notify.wav` for normal/low notifications and `critical.wav` for critical alerts) with a 250ms burst debounce and automatic silence for volume/brightness OSD keypress ticks.
+  - **How to change the sound anytime:** Edit `SOUND_NORMAL`, `SOUND_CRITICAL`, or `VOLUME` at the top of `~/.local/bin/dunst-sound.sh` (or simply replace `~/.local/share/sounds/custom/notify.wav` / `critical.wav` with any `.wav`, `.oga`, `.ogg`, `.flac`, or `.mp3` file; built-in system sounds are in `/usr/share/sounds/freedesktop/stereo/`).
 
 ### 23. VS Code & Antigravity IDE Settings and Extension Sync ([ide/](ide/))
 - **Synced Settings ([ide/antigravity-settings.json](ide/antigravity-settings.json), [ide/vscode-settings.json](ide/vscode-settings.json)):**
@@ -247,5 +252,5 @@ Arch-Configs/
 
 For complete step-by-step guides, configs, and architectural explanations:
 * **[SYSTEM_CONFIGS.md](SYSTEM_CONFIGS.md)** — Exhaustive system guide covering package lists, battery fixes, sleep safety, terminal fonts, power button protections, display scaling, screenshot persistence, and storage maintenance.
-* **[CHANGELOG.md](CHANGELOG.md)** — Detailed history of system modifications (Phases 1 through 34).
+* **[CHANGELOG.md](CHANGELOG.md)** — Detailed history of system modifications (Phases 1 through 35).
 * **[eduroam-jkuat/README.md](eduroam-jkuat/README.md)** — Step-by-step enterprise Wi-Fi installation, certificate validation, and diagnostic tool documentation.
